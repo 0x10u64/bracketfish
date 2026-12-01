@@ -2,5 +2,5 @@
   "compilerOptions": {
     "checkJs": true
   },
-  "include": ["src/**/*.js", "src/**/*.d.ts"]
+  "include": ["src/**/*.js", "src/**/*.d.ts", "public/js/**/*.js"]
 }

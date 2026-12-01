@@ -133,7 +133,7 @@ document.addEventListener("DOMContentLoaded", () => {
         throw new Error(data.error || "Unable to create post");
       }
 
-      reloadPage();
+      await reloadPage();
     } catch (error) {
       window.alert(
         error instanceof Error ? error.message : "Unknown post error",
@@ -143,9 +143,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  reloadAnchor.addEventListener("click", (event) => {
+  reloadAnchor.addEventListener("click", async (event) => {
     event.preventDefault();
-    reloadPage();
+    await reloadPage();
   });
 
   /** @type {ReturnType<typeof setInterval> | undefined} */
@@ -156,12 +156,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const elapsed = autoReloadTicks / 10;
     autoReloadTicks++;
 
-    if (elapsed < 5) {
-      autoReloadSpan.textContent = `Reloading in ${(5 - elapsed).toFixed(1)}...`;
-    } else if (elapsed == 5) {
+    if (elapsed < 10) {
+      autoReloadSpan.textContent = `Reloading in ${Math.ceil(10 - elapsed)}...`;
+    } else if (elapsed == 10) {
       autoReloadSpan.textContent = "Reloading...";
       await reloadPage();
-    } else if (elapsed >= 7) {
+    } else if (elapsed >= 11) {
       clearInterval(autoReloadTimer);
       startAutoReload();
     }
