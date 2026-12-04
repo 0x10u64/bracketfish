@@ -139,6 +139,8 @@ document.addEventListener("DOMContentLoaded", () => {
         error instanceof Error ? error.message : "Unknown post error",
       );
       console.error(error);
+    } finally {
+      postForm.reset();
       postFormSubmit.disabled = false;
     }
   });
