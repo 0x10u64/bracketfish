@@ -83,9 +83,14 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
 
-    const image = event.target.closest(".post > img");
-    if (image instanceof HTMLImageElement) {
-      image.classList.toggle("expanded");
+    const imageButton = event.target.closest(".post-image-button");
+    if (imageButton instanceof HTMLButtonElement) {
+      const image = imageButton.querySelector("img");
+      if (image instanceof HTMLImageElement) {
+        const pressed = imageButton.dataset.pressed !== "true";
+        imageButton.dataset.pressed = String(pressed);
+        image.classList.toggle("expanded", pressed);
+      }
     }
 
     const replyAnchor = event.target.closest('.post > div > a[href="#"]');

@@ -71,7 +71,9 @@ const renderPost = (post, isReply, threadId) => {
     ? `<span class="post-tripcode">!${post.tripcode}</span>`
     : "";
 
-  const image = post.fileUrl ? `<img src="${post.fileUrl}" />` : "";
+  const image = post.fileUrl
+    ? `<button type="button" class="post-image-button" data-pressed="false"><img src="${post.fileUrl}" /></button>`
+    : "";
 
   const footer = isReply
     ? ""
