@@ -1,6 +1,7 @@
 import boardPage from "../pages/index.html";
 import postComponent from "../components/post.html";
 import threadNoticeComponent from "../components/thread_notice.html";
+import autoReloadComponent from "../components/auto_reload.html";
 
 import postsRoute from "./api/posts.js";
 import { escapeHtml, serveHtml } from "./utils.js";
@@ -170,6 +171,7 @@ export default async (request, env) => {
     const content = boardPage
       .replaceAll("{visits}", String(visits))
       .replaceAll("{threadNotice}", threadId ? threadNoticeComponent : "")
+      .replaceAll("{autoReload}", threadId ? autoReloadComponent : "")
       .replaceAll("{posts}", renderedPosts);
 
     return serveHtml(content);

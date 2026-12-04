@@ -43,8 +43,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const postFormSubmit = queryElement("postFormSubmit", HTMLInputElement);
   const emojiPicker = queryElement("emojiPicker", HTMLDivElement);
   const reloadAnchor = queryElement("reloadAnchor", HTMLAnchorElement);
-  const autoReloadInput = queryElement("autoReloadInput", HTMLInputElement);
-  const autoReloadSpan = queryElement("autoReloadSpan", HTMLSpanElement);
+  const autoReloadInput = document.getElementById("autoReloadInput");
+  const autoReloadSpan = document.getElementById("autoReloadSpan");
 
   document.addEventListener("click", (event) => {
     if (!(event.target instanceof Element)) {
@@ -139,38 +139,43 @@ document.addEventListener("DOMContentLoaded", () => {
     await reloadPage();
   });
 
-  /** @type {ReturnType<typeof setInterval> | undefined} */
-  let autoReloadTimer;
-  let autoReloadTicks = 0;
+  if (
+    autoReloadInput instanceof HTMLInputElement &&
+    autoReloadSpan instanceof HTMLSpanElement
+  ) {
+    /** @type {ReturnType<typeof setInterval> | undefined} */
+    let autoReloadTimer;
+    let autoReloadTicks = 0;
 
-  const autoReloadTick = async () => {
-    const elapsed = autoReloadTicks / 10;
-    autoReloadTicks++;
+    const autoReloadTick = async () => {
+      const elapsed = autoReloadTicks / 10;
+      autoReloadTicks++;
 
-    if (elapsed < 10) {
-      autoReloadSpan.textContent = `Reloading in ${Math.ceil(10 - elapsed)}...`;
-    } else if (elapsed == 10) {
-      autoReloadSpan.textContent = "Reloading...";
-      await reloadPage();
-    } else if (elapsed >= 11) {
+      if (elapsed < 10) {
+        autoReloadSpan.textContent = `Reloading in ${Math.ceil(10 - elapsed)}...`;
+      } else if (elapsed == 10) {
+        autoReloadSpan.textContent = "Reloading...";
+        await reloadPage();
+      } else if (elapsed >= 11) {
+        clearInterval(autoReloadTimer);
+        startAutoReload();
+      }
+    };
+
+    const startAutoReload = () => {
       clearInterval(autoReloadTimer);
-      startAutoReload();
-    }
-  };
 
-  const startAutoReload = () => {
-    clearInterval(autoReloadTimer);
+      autoReloadTicks = 0;
+      if (!autoReloadInput.checked) {
+        autoReloadSpan.textContent = "Auto reloading disabled";
+        return;
+      }
 
-    autoReloadTicks = 0;
-    if (!autoReloadInput.checked) {
-      autoReloadSpan.textContent = "Auto reloading disabled";
-      return;
-    }
+      autoReloadTick();
+      autoReloadTimer = setInterval(autoReloadTick, 100);
+    };
 
-    autoReloadTick();
-    autoReloadTimer = setInterval(autoReloadTick, 100);
-  };
-
-  autoReloadInput.addEventListener("change", startAutoReload);
-  startAutoReload();
+    autoReloadInput.addEventListener("change", startAutoReload);
+    startAutoReload();
+  }
 });
