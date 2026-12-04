@@ -17,28 +17,12 @@ document.addEventListener("DOMContentLoaded", () => {
       throw new Error("No posts element in response");
     }
 
-    const currentPostsDiv = document.getElementById("posts");
-    if (!(currentPostsDiv instanceof HTMLDivElement)) {
+    const oldPostsDiv = document.getElementById("posts");
+    if (!(oldPostsDiv instanceof HTMLDivElement)) {
       throw new Error("No posts element in current page");
     }
 
-    const existingPostIds = new Set(
-      Array.from(currentPostsDiv.querySelectorAll(".post"), (post) => post.id),
-    );
-    const separatorTag = threadId ? "br" : "hr";
-
-    postsDiv.querySelectorAll(".post").forEach((post) => {
-      if (existingPostIds.has(post.id)) {
-        return;
-      }
-
-      if (existingPostIds.size > 0) {
-        currentPostsDiv.append(document.createElement(separatorTag));
-      }
-
-      currentPostsDiv.append(document.importNode(post, true));
-      existingPostIds.add(post.id);
-    });
+    oldPostsDiv.replaceChildren(...postsDiv.childNodes);
   };
 
   /**
