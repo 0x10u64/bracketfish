@@ -14,16 +14,6 @@ import hljs from "highlight.js";
  * @param {string | null} threadId
  */
 const renderPost = (post, isReply, threadId) => {
-  /**
-   * @param {number} n
-   */
-  const pad = (n) => String(n).padStart(2, "0");
-
-  const d = new Date(post.createdAt);
-  const createdAt =
-    `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ` +
-    `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
-
   /** @type {string[]} */
   const codeblocks = [];
 
@@ -65,11 +55,25 @@ const renderPost = (post, isReply, threadId) => {
     .replace(/\n/g, "<br />")
     .replace(/\u0000(\d+)\u0000/g, (_, i) => codeblocks[i]);
 
+  const tripcode = post.tripcode
+    ? `<span class="post-tripcode">!${post.tripcode}</span>`
+    : "";
+
+  /**
+   * @param {number} n
+   */
+  const pad = (n) => String(n).padStart(2, "0");
+
+  const d = new Date(post.createdAt);
+  const createdAt =
+    `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ` +
+    `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+
   const replyHref =
     isReply || threadId === post.id ? "#" : `/thread/${post.id}`;
 
-  const tripcode = post.tripcode
-    ? `<span class="post-tripcode">!${post.tripcode}</span>`
+  const viewImageAnchor = post.fileUrl
+    ? `<a target="_blank" href="${post.fileUrl}">View image</a>`
     : "";
 
   const image = post.fileUrl
@@ -88,13 +92,14 @@ const renderPost = (post, isReply, threadId) => {
     tripcode,
     createdAt,
     replyHref,
+    viewImageAnchor,
     image,
     content,
     footer,
   };
 
   return postComponent.replace(
-    /\{(id|classes|name|tripcode|createdAt|replyHref|image|content|footer)\}/g,
+    /\{(id|classes|name|tripcode|createdAt|replyHref|viewImageAnchor|image|content|footer)\}/g,
     (_, key) => values[key],
   );
 };
