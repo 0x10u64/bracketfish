@@ -13,7 +13,18 @@ export default async (request, env) => {
     });
   }
 
-  const name = new URL(request.url).searchParams.get("name");
+  const pathname = new URL(request.url).pathname.split("/");
+  if (pathname.length !== 3) {
+    return new Response("Not found", { status: 404 });
+  }
+
+  let name;
+  try {
+    name = decodeURIComponent(pathname[2]);
+  } catch {
+    return new Response("Not found", { status: 404 });
+  }
+
   if (!name || name.includes("/") || name.includes("..")) {
     return new Response("Not found", { status: 404 });
   }

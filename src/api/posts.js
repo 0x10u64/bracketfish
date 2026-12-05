@@ -80,14 +80,19 @@ export default async (request, env) => {
         .all();
 
       const posts = await Promise.all(
-        results.map(async (/** @type {any} */ post) => {
-          return {
-            ...post,
-            fileUrl: post.fileName
-              ? `/user_image?name=${encodeURIComponent(post.fileName)}`
-              : null,
-          };
-        }),
+        results.map(
+          /**
+           * @param {any} post
+           */
+          async (post) => {
+            return {
+              ...post,
+              fileUrl: post.fileName
+                ? `/user_image/${encodeURIComponent(post.fileName)}`
+                : null,
+            };
+          },
+        ),
       );
 
       return Response.json(posts);
