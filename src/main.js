@@ -1,6 +1,8 @@
-import indexRoute from "./index.js";
-import postsRoute from "./api/posts.js";
-import { serveHtml } from "./utils.js";
+import indexRoute from "./index";
+import postsRoute from "./api/posts";
+import userImageRoute from "./user_image";
+
+import { serveHtml } from "./utils";
 
 import infoPage from "../pages/info.html";
 import rulesPage from "../pages/rules.html";
@@ -12,6 +14,7 @@ const routes = {
   "/info": () => serveHtml(infoPage),
   "/rules": () => serveHtml(rulesPage),
   "/api/posts": postsRoute,
+  "/user_image": userImageRoute,
 };
 
 export default {
@@ -30,7 +33,8 @@ export default {
 
     const route =
       routes[url.pathname] ||
-      (url.pathname.startsWith("/thread/") ? routes["/"] : null);
+      (url.pathname.startsWith("/thread/") ? routes["/"] : null) ||
+      (url.pathname.startsWith("/user_image/") ? routes["/user_image"] : null);
 
     if (route) {
       return route(request, env);

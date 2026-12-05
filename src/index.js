@@ -3,8 +3,8 @@ import postComponent from "../components/post.html";
 import threadNoticeComponent from "../components/thread_notice.html";
 import autoReloadComponent from "../components/auto_reload.html";
 
-import postsRoute from "./api/posts.js";
-import { escapeHtml, serveHtml } from "./utils.js";
+import postsRoute from "./api/posts";
+import { escapeHtml, serveHtml } from "./utils";
 
 import hljs from "highlight.js";
 

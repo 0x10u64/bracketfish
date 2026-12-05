@@ -1,11 +1,8 @@
 import { randomUUID } from "node:crypto";
 
-import {
-  GetObjectCommand,
-  PutObjectCommand,
-  S3Client,
-} from "@aws-sdk/client-s3";
-import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { makeS3 } from "../_s3";
+
+import { PutObjectCommand } from "@aws-sdk/client-s3";
 
 /**
  * @param {Request} request
@@ -36,14 +33,7 @@ export default async (request, env) => {
     );
   }
 
-  const s3 = new S3Client({
-    region: "eu-central-003",
-    endpoint: "https://s3.eu-central-003.backblazeb2.com",
-    credentials: {
-      accessKeyId: env.B2_KEY_ID,
-      secretAccessKey: env.B2_APPLICATION_KEY,
-    },
-  });
+  const s3 = makeS3(env);
 
   if (request.method === "GET") {
     try {
@@ -91,22 +81,11 @@ export default async (request, env) => {
 
       const posts = await Promise.all(
         results.map(async (/** @type {any} */ post) => {
-          let fileUrl = null;
-
-          if (post.fileName) {
-            const command = new GetObjectCommand({
-              Bucket: "bracketfish",
-              Key: post.fileName,
-            });
-
-            fileUrl = await getSignedUrl(s3, command, {
-              expiresIn: 60,
-            });
-          }
-
           return {
             ...post,
-            fileUrl,
+            fileUrl: post.fileName
+              ? `/user_image?name=${encodeURIComponent(post.fileName)}`
+              : null,
           };
         }),
       );
