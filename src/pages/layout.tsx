@@ -11,7 +11,7 @@ export const Layout = ({
       <meta charSet="utf-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1.0" />
       <title>bracketfish</title>
-      <link rel="icon" href="/img/favicon.png" type="image/png" />
+      <link rel="icon" href="/img/favicon.webp" type="image/webp" />
       {head}
       <link
         rel="stylesheet"

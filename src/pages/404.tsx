@@ -3,7 +3,7 @@ export const NotFound = () => (
     <a className="title" href="/info">
       <img
         className="title"
-        src="/img/expanded_title.png"
+        src="/img/expanded_title.webp"
         alt="expanded_title"
       />
     </a>

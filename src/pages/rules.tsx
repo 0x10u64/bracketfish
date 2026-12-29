@@ -3,7 +3,7 @@ export const Rules = () => (
     <a className="title" href="/">
       <img
         className="title"
-        src="/img/expanded_title.png"
+        src="/img/expanded_title.webp"
         alt="expanded_title"
       />
     </a>

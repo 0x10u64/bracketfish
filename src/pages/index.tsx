@@ -40,7 +40,7 @@ const formatPostContent = (rawContent: string) => {
     .replaceAll(/^&gt;(.*)$/gm, '<span class="post-quote">&gt;$1</span>')
     .replaceAll(
       /\[([a-z]+)\]/g,
-      '<img class="emoji" src="/img/emoji/$1.gif" alt="[$1]" />',
+      '<img class="emoji" src="/img/emoji/$1.webp" alt="[$1]" />',
     )
     .replaceAll("\n", "<br />")
     .replaceAll(
@@ -133,7 +133,7 @@ export const Index = ({
     <a className="title" href="/">
       <img
         className="title"
-        src="/img/title.png"
+        src="/img/title.webp"
         alt="title"
         width={720}
         height={240}
@@ -172,13 +172,13 @@ export const Index = ({
               <summary>Emoji</summary>
               <div id="emojiPicker">
                 <button type="button" data-emoji="despair">
-                  <img src="/img/emoji/despair.gif" alt="despair" />
+                  <img src="/img/emoji/despair.webp" alt="despair" />
                 </button>
                 <button type="button" data-emoji="fun">
-                  <img src="/img/emoji/fun.gif" alt="fun" />
+                  <img src="/img/emoji/fun.webp" alt="fun" />
                 </button>
                 <button type="button" data-emoji="nuko">
-                  <img src="/img/emoji/nuko.gif" alt="nuko" />
+                  <img src="/img/emoji/nuko.webp" alt="nuko" />
                 </button>
               </div>
             </details>
