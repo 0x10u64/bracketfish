@@ -1,7 +1,8 @@
 import { S3Client } from "@aws-sdk/client-s3";
 import { env } from "cloudflare:workers";
+import type { Child } from "hono/jsx";
 
-import headerComponent from "../components/header.html?raw";
+import { Layout } from "./pages/layout";
 
 export const escapeHtml = (value: string) =>
   String(value).replaceAll(
@@ -18,8 +19,12 @@ export const escapeHtml = (value: string) =>
       )[character],
   );
 
-export const serveHtml = (content: string) => {
-  return new Response(content.replaceAll("{header}", headerComponent), {
+export const render = async (page: Child, status = 200, head?: Child) => {
+  const html = await Promise.resolve(
+    Layout({ children: page, head }).toString(),
+  );
+  return new Response(`<!doctype html>${html}`, {
+    status,
     headers: {
       "Content-Type": "text/html; charset=utf-8",
     },
@@ -36,4 +41,4 @@ export const makeS3 = () =>
     },
   });
 
-export default { escapeHtml, serveHtml, makeS3 };
+export default { escapeHtml, render, makeS3 };
