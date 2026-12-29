@@ -8,7 +8,7 @@ bracketfish is a custom imageboard(-ish) engine written in JS
 
 ## Stack
 
-- Cloudflare Workers (via Wrangler)
+- Cloudflare Workers (via Cloudflare CLI)
 - JavaScript with some type validation
 - SQLite database (D1)
 - S3 storage (via Backblaze B2)

@@ -1,0 +1,31 @@
+import { bindings, defineConfig } from "cf/config";
+import * as entrypoint from "./src/main.js" with { type: "cf-worker" };
+
+export default defineConfig({
+  worker: {
+    name: "bracketfish",
+    compatibilityDate: "2026-09-22",
+    entrypoint,
+    assets: {
+      runWorkerFirst: true,
+    },
+    cache: {
+      enabled: true,
+    },
+    env: {
+      ASSETS: bindings.assets(),
+      DB: bindings.d1({
+        id: "d0114b2d-b1a3-4105-bd1f-9f179b1349b7",
+      }),
+      RL: bindings.rateLimit({
+        namespace: "1",
+        simple: {
+          limit: 64,
+          period: 10,
+        },
+      }),
+      B2_KEY_ID: bindings.secret(),
+      B2_APPLICATION_KEY: bindings.secret(),
+    },
+  },
+});

@@ -1,7 +1,7 @@
-import boardPage from "../pages/index.html";
-import postComponent from "../components/post.html";
-import threadNoticeComponent from "../components/thread_notice.html";
-import autoReloadComponent from "../components/auto_reload.html";
+import boardPage from "../pages/index.html?raw";
+import postComponent from "../components/post.html?raw";
+import threadNoticeComponent from "../components/thread_notice.html?raw";
+import autoReloadComponent from "../components/auto_reload.html?raw";
 
 import postsRoute from "./api/posts";
 import { escapeHtml, serveHtml } from "./utils";

@@ -1,4 +1,4 @@
-import headerComponent from "../components/header.html";
+import headerComponent from "../components/header.html?raw";
 
 /**
  * @param {string} value

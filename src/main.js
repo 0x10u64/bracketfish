@@ -4,9 +4,9 @@ import userImageRoute from "./user_image";
 
 import { serveHtml } from "./utils";
 
-import infoPage from "../pages/info.html";
-import rulesPage from "../pages/rules.html";
-import notFoundPage from "../pages/404.html";
+import infoPage from "../pages/info.html?raw";
+import rulesPage from "../pages/rules.html?raw";
+import notFoundPage from "../pages/404.html?raw";
 
 /** @type {Object<string, Function>} */
 const routes = {
