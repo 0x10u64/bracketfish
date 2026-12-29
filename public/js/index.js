@@ -1,58 +1,73 @@
+const reloadPage = async () => {
+  const response = await fetch(window.location.href, { cache: "no-store" });
+  if (!response.ok) {
+    throw new Error(`Reload failed: ${response.status}`);
+  }
+
+  const doc = new DOMParser().parseFromString(
+    await response.text(),
+    "text/html",
+  );
+
+  const postsDiv = doc.getElementById("posts");
+  if (!postsDiv || postsDiv.tagName !== "DIV") {
+    throw new Error("No posts element in response");
+  }
+
+  const oldPostsDiv = document.getElementById("posts");
+  if (!oldPostsDiv || oldPostsDiv.tagName !== "DIV") {
+    throw new Error("No posts element in current page");
+  }
+
+  oldPostsDiv.replaceChildren(...postsDiv.childNodes);
+};
+
+/**
+ * @template {Exclude<keyof HTMLElementTagNameMap, "select">} K
+ * @param {HTMLElement | null} el
+ * @param {K} tag
+ * @returns {el is HTMLElementTagNameMap[K]}
+ */
+const isTag = (el, tag) => Boolean(el && el.tagName.toLowerCase() === tag);
+
+/**
+ * @template {Exclude<keyof HTMLElementTagNameMap, "select">} K
+ * @param {string} id
+ * @param {K} tag
+ * @returns {HTMLElementTagNameMap[K]}
+ */
+const queryElement = (id, tag) => {
+  const el = document.getElementById(id);
+  if (!isTag(el, tag)) {
+    throw new Error(`Expected ${tag} for #${id}`);
+  }
+  return el;
+};
+
+/**
+ * @param {EventTarget | null} target
+ * @returns {target is Element}
+ */
+const isElement = (target) => target !== null && "tagName" in target;
+
 document.addEventListener("DOMContentLoaded", () => {
   const threadId = window.location.pathname.split("/")[2] || null;
 
-  let reloadPage = async () => {
-    const response = await fetch(window.location.href, { cache: "no-store" });
-    if (!response.ok) {
-      throw new Error(`Reload failed: ${response.status}`);
-    }
-
-    const doc = new DOMParser().parseFromString(
-      await response.text(),
-      "text/html",
-    );
-
-    const postsDiv = doc.getElementById("posts");
-    if (!(postsDiv instanceof HTMLDivElement)) {
-      throw new Error("No posts element in response");
-    }
-
-    const oldPostsDiv = document.getElementById("posts");
-    if (!(oldPostsDiv instanceof HTMLDivElement)) {
-      throw new Error("No posts element in current page");
-    }
-
-    oldPostsDiv.replaceChildren(...postsDiv.childNodes);
-  };
-
-  /**
-   * @template {Element} T
-   * @param {string} id
-   * @param {new (...args: any[]) => T} type
-   */
-  const queryElement = (id, type) => {
-    const el = document.getElementById(id);
-    if (!(el instanceof type)) {
-      throw new Error(`Expected ${type} for #${id}`);
-    }
-    return el;
-  };
-
-  const postForm = queryElement("postForm", HTMLFormElement);
-  const postFormContent = queryElement("postFormContent", HTMLTextAreaElement);
-  const postFormSubmit = queryElement("postFormSubmit", HTMLInputElement);
-  const emojiPicker = queryElement("emojiPicker", HTMLDivElement);
-  const reloadAnchor = queryElement("reloadAnchor", HTMLAnchorElement);
+  const postForm = queryElement("postForm", "form");
+  const postFormContent = queryElement("postFormContent", "textarea");
+  const postFormSubmit = queryElement("postFormSubmit", "input");
+  const emojiPicker = queryElement("emojiPicker", "div");
+  const reloadAnchor = queryElement("reloadAnchor", "a");
   const autoReloadInput = document.getElementById("autoReloadInput");
   const autoReloadSpan = document.getElementById("autoReloadSpan");
 
   document.addEventListener("click", (event) => {
-    if (!(event.target instanceof Element)) {
+    if (!isElement(event.target)) {
       return;
     }
 
     const anchor = event.target.closest('.post a[href^="#p"]');
-    if (anchor instanceof HTMLAnchorElement) {
+    if (anchor && anchor.tagName === "A") {
       const href = anchor.getAttribute("href");
       if (href && /^#p[0-9a-f]{8}$/.test(href)) {
         document.querySelectorAll(".highlight").forEach((el) => {
@@ -60,7 +75,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
         const targetPost = document.getElementById(href.slice(1));
-        if (targetPost instanceof HTMLDivElement) {
+        if (targetPost && targetPost.tagName === "DIV") {
           targetPost.classList.add("highlight");
           setTimeout(() => targetPost.classList.remove("highlight"), 5000);
         }
@@ -68,21 +83,21 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const imageButton = event.target.closest(".post-image-button");
-    if (imageButton instanceof HTMLButtonElement) {
+    if (imageButton && imageButton.tagName === "BUTTON") {
       const image = imageButton.querySelector("img");
-      if (image instanceof HTMLImageElement) {
-        const pressed = imageButton.dataset.pressed !== "true";
-        imageButton.dataset.pressed = String(pressed);
+      if (image && image.tagName === "IMG") {
+        const pressed = imageButton.getAttribute("data-pressed") !== "true";
+        imageButton.setAttribute("data-pressed", String(pressed));
         image.classList.toggle("expanded", pressed);
       }
     }
 
     const replyAnchor = event.target.closest('.post > div > a[href="#"]');
-    if (replyAnchor instanceof HTMLAnchorElement) {
+    if (replyAnchor && replyAnchor.tagName === "A") {
       event.preventDefault();
 
       const post = replyAnchor.closest(".post");
-      if (!(post instanceof HTMLDivElement)) {
+      if (!post || post.tagName !== "DIV") {
         return;
       }
 
@@ -93,8 +108,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   emojiPicker.querySelectorAll("button[data-emoji]").forEach((button) => {
     button.addEventListener("click", () => {
-      if (button instanceof HTMLElement) {
-        const emoji = button.dataset.emoji;
+      if (button && button.tagName === "BUTTON") {
+        const emoji = button.getAttribute("data-emoji");
         if (emoji) {
           postFormContent.value += `[${emoji}]`;
         }
@@ -102,9 +117,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  postForm.reset();
-  postForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
+  const handleSubmit = async () => {
     postFormSubmit.disabled = true;
 
     try {
@@ -117,6 +130,7 @@ document.addEventListener("DOMContentLoaded", () => {
         method: "POST",
         body: formData,
       });
+
       const data = await response.json();
       if (!response.ok) {
         throw new Error(data.error || "Unable to create post");
@@ -132,17 +146,20 @@ document.addEventListener("DOMContentLoaded", () => {
       postForm.reset();
       postFormSubmit.disabled = false;
     }
-  });
+  };
 
-  reloadAnchor.addEventListener("click", async (event) => {
+  postForm.reset();
+  postForm.addEventListener("submit", (event) => {
     event.preventDefault();
-    await reloadPage();
+    void handleSubmit();
   });
 
-  if (
-    autoReloadInput instanceof HTMLInputElement &&
-    autoReloadSpan instanceof HTMLSpanElement
-  ) {
+  reloadAnchor.addEventListener("click", (event) => {
+    event.preventDefault();
+    void reloadPage();
+  });
+
+  if (isTag(autoReloadInput, "input") && isTag(autoReloadSpan, "span")) {
     /** @type {ReturnType<typeof setInterval> | undefined} */
     let autoReloadTimer;
     let autoReloadTicks = 0;
@@ -153,7 +170,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (elapsed < 10) {
         autoReloadSpan.textContent = `Reloading in ${Math.ceil(10 - elapsed)}...`;
-      } else if (elapsed == 10) {
+      } else if (elapsed === 10) {
         autoReloadSpan.textContent = "Reloading...";
         await reloadPage();
       } else if (elapsed >= 11) {
@@ -171,8 +188,10 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      autoReloadTick();
-      autoReloadTimer = setInterval(autoReloadTick, 100);
+      void autoReloadTick();
+      autoReloadTimer = setInterval(() => {
+        void autoReloadTick();
+      }, 100);
     };
 
     autoReloadInput.addEventListener("change", startAutoReload);

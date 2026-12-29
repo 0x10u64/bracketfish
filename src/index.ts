@@ -4,19 +4,21 @@ import threadNoticeComponent from "../components/thread_notice.html?raw";
 import autoReloadComponent from "../components/auto_reload.html?raw";
 
 import postsRoute from "./api/posts";
+import type { Post } from "./api/posts";
 import { escapeHtml, serveHtml } from "./utils";
 
 import hljs from "highlight.js";
 
 import { env } from "cloudflare:workers";
 
-const renderPost = (post: any, isReply: boolean, threadId: string | null) => {
-  /** @type {string[]} */
-  const codeblocks: string[] = [];
+const pad = (n: number) => String(n).padStart(2, "0");
 
-  const codeblocksStashed = post.content.replace(
+const renderPost = (post: Post, isReply: boolean, threadId: string | null) => {
+  const codeblocks: Array<string> = [];
+
+  const codeblocksStashed = post.content.replaceAll(
     /```([\s\S]+?)```/g,
-    (_: any, code: string) => {
+    (_: string, code: string) => {
       code = code.trim();
       const result = hljs.highlightAuto(code);
 
@@ -28,30 +30,33 @@ const renderPost = (post: any, isReply: boolean, threadId: string | null) => {
     },
   );
 
+  const CODEBLOCK_CONTROL = "\uE000";
+
   const content = escapeHtml(codeblocksStashed)
-    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-    .replace(/([*_])(.+?)\1/g, "<i>$2</i>")
-    .replace(/~~(.+?)~~/g, "<s>$1</s>")
-    .replace(/`(.+?)`/g, "<code>$1</code>")
-    .replace(/(https?:\/\/\S+)/g, '<a target="_blank" href="$1">$1</a>')
-    .replace(/&gt;&gt;([0-9a-f]{8})/g, '<a href="#p$1">&gt;&gt;$1</a>')
-    .replace(
+    .replaceAll(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replaceAll(/([*_])(.+?)\1/g, "<i>$2</i>")
+    .replaceAll(/~~(.+?)~~/g, "<s>$1</s>")
+    .replaceAll(/`(.+?)`/g, "<code>$1</code>")
+    .replaceAll(/(https?:\/\/\S+)/g, '<a target="_blank" href="$1">$1</a>')
+    .replaceAll(/&gt;&gt;([0-9a-f]{8})/g, '<a href="#p$1">&gt;&gt;$1</a>')
+    .replaceAll(
       /(&lt;&gt;&lt;)|(&gt;&lt;&gt;)/g,
       '<span class="post-fish-container"><span class="post-fish">&gt;&lt;&gt;</span></span>',
     )
-    .replace(/^&gt;(.*)$/gm, '<span class="post-quote">&gt;$1</span>')
-    .replace(
+    .replaceAll(/^&gt;(.*)$/gm, '<span class="post-quote">&gt;$1</span>')
+    .replaceAll(
       /\[([a-z]+)\]/g,
       '<img class="emoji" src="/img/emoji/$1.gif" alt="[$1]" />',
     )
-    .replace(/\n/g, "<br />")
-    .replace(/\u0000(\d+)\u0000/g, (_, i) => codeblocks[i]);
+    .replaceAll("\n", "<br />")
+    .replaceAll(
+      new RegExp(`${CODEBLOCK_CONTROL}(\\d+)${CODEBLOCK_CONTROL}`, "g"),
+      (_, i: string) => codeblocks[Number(i)],
+    );
 
   const tripcode = post.tripcode
     ? `<span class="post-tripcode">!${post.tripcode}</span>`
     : "";
-
-  const pad = (n: number) => String(n).padStart(2, "0");
 
   const d = new Date(post.createdAt);
   const createdAt =
@@ -86,9 +91,9 @@ const renderPost = (post: any, isReply: boolean, threadId: string | null) => {
     footer,
   };
 
-  return postComponent.replace(
+  return postComponent.replaceAll(
     /\{(id|classes|name|tripcode|createdAt|replyHref|viewImageAnchor|image|content|footer)\}/g,
-    (_, key) => values[key],
+    (_, key: string) => values[key],
   );
 };
 
@@ -133,7 +138,8 @@ export default async (request: Request) => {
     }
 
     const postsResponse = await postsRoute(new Request(postsUrl));
-    const postsData: { error?: string } | Object[] = await postsResponse.json();
+    const postsData: { error?: string } | Array<Post> =
+      await postsResponse.json();
     if (!postsResponse.ok) {
       let error = null;
       if (!Array.isArray(postsData) && typeof postsData.error === "string") {
@@ -148,13 +154,7 @@ export default async (request: Request) => {
     }
 
     const renderedPosts = postsData
-      .map(
-        /**
-         * @param {any} post
-         * @param {number} index
-         * @returns
-         */
-        (post, index) => {
+      .map((post, index) => {
           const separator = index > 0 ? (!threadId ? "<hr />" : "<br />") : "";
           const renderedPost = renderPost(
             post,
@@ -173,10 +173,10 @@ export default async (request: Request) => {
       .replaceAll("{posts}", renderedPosts);
 
     return serveHtml(content);
-  } catch (err) {
+  } catch (error) {
     return Response.json(
       {
-        error: err instanceof Error ? err.message : "Visit count error",
+        error: error instanceof Error ? error.message : "Visit count error",
       },
       { status: 500 },
     );

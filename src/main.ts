@@ -10,16 +10,16 @@ import notFoundPage from "../pages/404.html?raw";
 
 import { env } from "cloudflare:workers";
 
-const routes: Record<string, Function> = {
+const routes: Record<string, (request: Request) => Promise<Response>> = {
   "/": indexRoute,
-  "/info": () => serveHtml(infoPage),
-  "/rules": () => serveHtml(rulesPage),
+  "/info": async () => serveHtml(infoPage),
+  "/rules": async () => serveHtml(rulesPage),
   "/api/posts": postsRoute,
   "/user_image": userImageRoute,
 };
 
 export default {
-  async fetch(request) {
+  async fetch(request): Promise<Response> {
     const clientIp = request.headers.get("CF-Connecting-IP") ?? "unknown";
     const { success: rlSuccess } = await env.RL.limit({ key: clientIp });
     if (!rlSuccess) {
@@ -34,7 +34,7 @@ export default {
       (url.pathname.startsWith("/user_image/") ? routes["/user_image"] : null);
 
     if (route) {
-      return route(request, env);
+      return route(request);
     }
 
     /** @type {Response} */

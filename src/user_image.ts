@@ -1,5 +1,5 @@
 import { GetObjectCommand } from "@aws-sdk/client-s3";
-import { makeS3 } from "./s3";
+import { makeS3 } from "./utils";
 
 export default async (request: Request) => {
   if (request.method !== "GET") {
@@ -40,8 +40,8 @@ export default async (request: Request) => {
         "Cache-Control": "public, max-age=31536000, immutable",
       },
     });
-  } catch (err) {
-    if (err instanceof Error && err.name === "NoSuchKey") {
+  } catch (error) {
+    if (error instanceof Error && error.name === "NoSuchKey") {
       return new Response("Not Found", { status: 404 });
     }
 

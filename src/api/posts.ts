@@ -2,8 +2,25 @@ import { randomUUID } from "node:crypto";
 
 import { PutObjectCommand } from "@aws-sdk/client-s3";
 
-import { makeS3 } from "../s3";
+import { makeS3 } from "../utils";
 import { env } from "cloudflare:workers";
+
+export type PostRow = {
+  id: string;
+  threadId: string | null;
+  name: string;
+  tripcode: string | null;
+  content: string;
+  fileName: string | null;
+  createdAt: string;
+  updatedAt: string | null;
+  replyCount: number | null;
+  imageCount: number | null;
+};
+
+export type Post = PostRow & {
+  fileUrl: string | null;
+};
 
 export default async (request: Request) => {
   try {
@@ -21,10 +38,10 @@ export default async (request: Request) => {
       )
     `,
     ).run();
-  } catch (err) {
+  } catch (error) {
     return Response.json(
       {
-        error: err instanceof Error ? err.message : "DB init error",
+        error: error instanceof Error ? error.message : "DB init error",
       },
       { status: 500 },
     );
@@ -74,10 +91,10 @@ export default async (request: Request) => {
 
       const { results } = await env.DB.prepare(query.sql)
         .bind(...query.bindings)
-        .all();
+        .all<PostRow>();
 
       const posts = await Promise.all(
-        results.map(async (post: any) => {
+        results.map(async (post): Promise<Post> => {
           return {
             ...post,
             fileUrl: post.fileName
@@ -88,9 +105,9 @@ export default async (request: Request) => {
       );
 
       return Response.json(posts);
-    } catch (err) {
+    } catch (error) {
       return Response.json(
-        { error: err instanceof Error ? err.message : "GET error" },
+        { error: error instanceof Error ? error.message : "GET error" },
         { status: 500 },
       );
     }
@@ -156,7 +173,7 @@ export default async (request: Request) => {
       const file = formData.get("file") || null;
 
       let fileName = null;
-      if (file instanceof File) {
+      if (file && typeof file !== "string") {
         if (file.size > 16 * 1024 * 1024) {
           return Response.json(
             { error: "Image must be 16 MB or smaller" },
@@ -192,16 +209,18 @@ export default async (request: Request) => {
           buffer[5] === 0x0a &&
           buffer[6] === 0x1a &&
           buffer[7] === 0x0a
-        )
+        ) {
           detectedType = "image/png";
+        }
 
         if (
           buffer.length >= 3 &&
           buffer[0] === 0xff &&
           buffer[1] === 0xd8 &&
           buffer[2] === 0xff
-        )
+        ) {
           detectedType = "image/jpeg";
+        }
 
         if (
           buffer.length >= 6 &&
@@ -211,8 +230,9 @@ export default async (request: Request) => {
           buffer[3] === 0x38 &&
           (buffer[4] === 0x37 || buffer[4] === 0x39) &&
           buffer[5] === 0x61
-        )
+        ) {
           detectedType = "image/gif";
+        }
 
         if (
           buffer.length >= 12 &&
@@ -224,8 +244,9 @@ export default async (request: Request) => {
           buffer[9] === 0x45 &&
           buffer[10] === 0x42 &&
           buffer[11] === 0x50
-        )
+        ) {
           detectedType = "image/webp";
+        }
 
         if (!detectedType || detectedType !== file.type) {
           return Response.json(
@@ -299,10 +320,10 @@ export default async (request: Request) => {
         },
         { status: 201 },
       );
-    } catch (err) {
+    } catch (error) {
       return Response.json(
         {
-          error: err instanceof Error ? err?.message : "POST error",
+          error: error instanceof Error ? error?.message : "POST error",
         },
         { status: 500 },
       );
