@@ -22,21 +22,16 @@ const reloadPage = async () => {
   oldPostsDiv.replaceChildren(...postsDiv.childNodes);
 };
 
-/**
- * @template {Exclude<keyof HTMLElementTagNameMap, "select">} K
- * @param {HTMLElement | null} el
- * @param {K} tag
- * @returns {el is HTMLElementTagNameMap[K]}
- */
-const isTag = (el, tag) => Boolean(el && el.tagName.toLowerCase() === tag);
+const isTag = <K extends Exclude<keyof HTMLElementTagNameMap, "select">>(
+  el: HTMLElement | null,
+  tag: K,
+): el is HTMLElementTagNameMap[K] =>
+  Boolean(el && el.tagName.toLowerCase() === tag);
 
-/**
- * @template {Exclude<keyof HTMLElementTagNameMap, "select">} K
- * @param {string} id
- * @param {K} tag
- * @returns {HTMLElementTagNameMap[K]}
- */
-const queryElement = (id, tag) => {
+const queryElement = <K extends Exclude<keyof HTMLElementTagNameMap, "select">>(
+  id: string,
+  tag: K,
+): HTMLElementTagNameMap[K] => {
   const el = document.getElementById(id);
   if (!isTag(el, tag)) {
     throw new Error(`Expected ${tag} for #${id}`);
@@ -44,11 +39,8 @@ const queryElement = (id, tag) => {
   return el;
 };
 
-/**
- * @param {EventTarget | null} target
- * @returns {target is Element}
- */
-const isElement = (target) => target !== null && "tagName" in target;
+const isElement = (target: EventTarget | null): target is Element =>
+  target !== null && "tagName" in target;
 
 document.addEventListener("DOMContentLoaded", () => {
   const threadId = window.location.pathname.split("/")[2] || null;
@@ -131,7 +123,7 @@ document.addEventListener("DOMContentLoaded", () => {
         body: formData,
       });
 
-      const data = await response.json();
+      const data: { error?: string } = await response.json();
       if (!response.ok) {
         throw new Error(data.error || "Unable to create post");
       }
@@ -160,8 +152,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   if (isTag(autoReloadInput, "input") && isTag(autoReloadSpan, "span")) {
-    /** @type {ReturnType<typeof setInterval> | undefined} */
-    let autoReloadTimer;
+    let autoReloadTimer: ReturnType<typeof setInterval> | undefined;
     let autoReloadTicks = 0;
 
     const autoReloadTick = async () => {

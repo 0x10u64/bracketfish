@@ -13,7 +13,11 @@ export const Layout = ({
       <title>bracketfish</title>
       <link rel="icon" href="/img/favicon.png" type="image/png" />
       {head}
-      <link rel="stylesheet" href="/css/style.css" type="text/css" />
+      <link
+        rel="stylesheet"
+        href={import.meta.env.DEV ? "/src/css/style.css" : "/static/style.css"}
+        type="text/css"
+      />
     </head>
     <body>
       <header>

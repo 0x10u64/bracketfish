@@ -227,7 +227,10 @@ export const Index = ({
       ))}
     </div>
 
-    <script src="/js/index.js"></script>
+    <script
+      src={import.meta.env.DEV ? "/src/client.ts" : "/static/client.js"}
+      type={import.meta.env.DEV ? "module" : undefined}
+    ></script>
   </>
 );
 
