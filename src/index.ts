@@ -8,23 +8,15 @@ import { escapeHtml, serveHtml } from "./utils";
 
 import hljs from "highlight.js";
 
-/**
- * @param {any} post
- * @param {boolean} isReply
- * @param {string | null} threadId
- */
-const renderPost = (post, isReply, threadId) => {
+import { env } from "cloudflare:workers";
+
+const renderPost = (post: any, isReply: boolean, threadId: string | null) => {
   /** @type {string[]} */
-  const codeblocks = [];
+  const codeblocks: string[] = [];
 
   const codeblocksStashed = post.content.replace(
     /```([\s\S]+?)```/g,
-    /**
-     * @param {*} _
-     * @param {string} code
-     * @returns
-     */
-    (_, code) => {
+    (_: any, code: string) => {
       code = code.trim();
       const result = hljs.highlightAuto(code);
 
@@ -59,10 +51,7 @@ const renderPost = (post, isReply, threadId) => {
     ? `<span class="post-tripcode">!${post.tripcode}</span>`
     : "";
 
-  /**
-   * @param {number} n
-   */
-  const pad = (n) => String(n).padStart(2, "0");
+  const pad = (n: number) => String(n).padStart(2, "0");
 
   const d = new Date(post.createdAt);
   const createdAt =
@@ -84,8 +73,7 @@ const renderPost = (post, isReply, threadId) => {
     ? ""
     : `<div>R: ${post.replyCount} / I: ${post.imageCount} <a href="/thread/${post.id}">View</a></div>`;
 
-  /** @type {Object<string, string>} */
-  const values = {
+  const values: Record<string, string> = {
     id: post.id,
     classes: isReply ? "reply" : "",
     name: escapeHtml(post.name),
@@ -104,11 +92,7 @@ const renderPost = (post, isReply, threadId) => {
   );
 };
 
-/**
- * @param {Request} request
- * @param {any} env
- */
-export default async (request, env) => {
+export default async (request: Request) => {
   const url = new URL(request.url);
   const threadId = url.pathname.startsWith("/thread/")
     ? url.pathname.split("/")[2] || null
@@ -148,10 +132,19 @@ export default async (request, env) => {
       postsUrl.searchParams.set("thread", threadId);
     }
 
-    const postsResponse = await postsRoute(new Request(postsUrl), env);
-    const postsData = await postsResponse.json();
+    const postsResponse = await postsRoute(new Request(postsUrl));
+    const postsData: { error?: string } | Object[] = await postsResponse.json();
     if (!postsResponse.ok) {
-      throw new Error(postsData.error || "Unable to load posts");
+      let error = null;
+      if (!Array.isArray(postsData) && typeof postsData.error === "string") {
+        error = postsData.error;
+      }
+
+      throw new Error(error || "Unable to load posts");
+    }
+
+    if (!Array.isArray(postsData)) {
+      throw new Error("Type error");
     }
 
     const renderedPosts = postsData

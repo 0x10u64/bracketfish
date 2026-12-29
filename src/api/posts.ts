@@ -1,14 +1,11 @@
 import { randomUUID } from "node:crypto";
 
-import { makeS3 } from "../_s3";
-
 import { PutObjectCommand } from "@aws-sdk/client-s3";
 
-/**
- * @param {Request} request
- * @param {any} env
- */
-export default async (request, env) => {
+import { makeS3 } from "../s3";
+import { env } from "cloudflare:workers";
+
+export default async (request: Request) => {
   try {
     await env.DB.prepare(
       `
@@ -33,7 +30,7 @@ export default async (request, env) => {
     );
   }
 
-  const s3 = makeS3(env);
+  const s3 = makeS3();
 
   if (request.method === "GET") {
     try {
@@ -80,19 +77,14 @@ export default async (request, env) => {
         .all();
 
       const posts = await Promise.all(
-        results.map(
-          /**
-           * @param {any} post
-           */
-          async (post) => {
-            return {
-              ...post,
-              fileUrl: post.fileName
-                ? `/user_image/${encodeURIComponent(post.fileName)}`
-                : null,
-            };
-          },
-        ),
+        results.map(async (post: any) => {
+          return {
+            ...post,
+            fileUrl: post.fileName
+              ? `/user_image/${encodeURIComponent(post.fileName)}`
+              : null,
+          };
+        }),
       );
 
       return Response.json(posts);
@@ -164,7 +156,7 @@ export default async (request, env) => {
       const file = formData.get("file") || null;
 
       let fileName = null;
-      if (file && typeof file === "object" && file.name) {
+      if (file instanceof File) {
         if (file.size > 16 * 1024 * 1024) {
           return Response.json(
             { error: "Image must be 16 MB or smaller" },
@@ -172,8 +164,7 @@ export default async (request, env) => {
           );
         }
 
-        /** @type {Object<string, string>} */
-        const ALLOWED_TYPES = {
+        const ALLOWED_TYPES: Record<string, string> = {
           "image/png": "png",
           "image/jpeg": "jpg",
           "image/gif": "gif",

@@ -8,8 +8,9 @@ import infoPage from "../pages/info.html?raw";
 import rulesPage from "../pages/rules.html?raw";
 import notFoundPage from "../pages/404.html?raw";
 
-/** @type {Object<string, Function>} */
-const routes = {
+import { env } from "cloudflare:workers";
+
+const routes: Record<string, Function> = {
   "/": indexRoute,
   "/info": () => serveHtml(infoPage),
   "/rules": () => serveHtml(rulesPage),
@@ -18,11 +19,7 @@ const routes = {
 };
 
 export default {
-  /**
-   * @param {Request} request
-   * @param {any} env
-   */
-  async fetch(request, env) {
+  async fetch(request) {
     const clientIp = request.headers.get("CF-Connecting-IP") ?? "unknown";
     const { success: rlSuccess } = await env.RL.limit({ key: clientIp });
     if (!rlSuccess) {
@@ -49,4 +46,4 @@ export default {
 
     return assetResponse;
   },
-};
+} satisfies ExportedHandler;

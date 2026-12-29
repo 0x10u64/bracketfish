@@ -1,10 +1,7 @@
 import { S3Client } from "@aws-sdk/client-s3";
+import { env } from "cloudflare:workers";
 
-/**
- * @param {any} env
- * @returns {S3Client}
- */
-export const makeS3 = (env) =>
+export const makeS3 = () =>
   new S3Client({
     region: "eu-central-003",
     endpoint: "https://s3.eu-central-003.backblazeb2.com",

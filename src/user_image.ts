@@ -1,11 +1,7 @@
 import { GetObjectCommand } from "@aws-sdk/client-s3";
-import { makeS3 } from "./_s3";
+import { makeS3 } from "./s3";
 
-/**
- * @param {Request} request
- * @param {any} env
- */
-export default async (request, env) => {
+export default async (request: Request) => {
   if (request.method !== "GET") {
     return new Response("Method Not Allowed", {
       status: 405,
@@ -30,7 +26,7 @@ export default async (request, env) => {
   }
 
   try {
-    const obj = await makeS3(env).send(
+    const obj = await makeS3().send(
       new GetObjectCommand({ Bucket: "bracketfish", Key: `${name}` }),
     );
 
