@@ -24,8 +24,10 @@ export default defineConfig({
           period: 10,
         },
       }),
-      B2_KEY_ID: bindings.secret(),
-      B2_APPLICATION_KEY: bindings.secret(),
+      S3_REGION: bindings.secret(),
+      S3_ENDPOINT: bindings.secret(),
+      S3_ACCESS_KEY_ID: bindings.secret(),
+      S3_SECRET_ACCESS_KEY: bindings.secret(),
     },
   },
 });

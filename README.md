@@ -19,17 +19,19 @@ See dependencies in [package.json](package.json)
 
 ## Setup
 
-Requires Node 18+, Wrangler CLI, and a Backblaze B2 account.
+Requires Node 18+, Cloudflare CLI, and an account on an S3-compatible service.
 
 ```bash
 npm install
 ```
 
-Create a `.env` file with your B2 credentials:
+Create a `.env` file with your S3 info and credentials:
 
 ```env
-B2_KEY_ID=somethingsomething_1
-B2_APPLICATION_KEY=somethingsomething_2
+S3_REGION="somethingsomething_1"
+S3_ENDPOINT="somethingsomething_2"
+S3_ACCESS_KEY_ID="somethingsomething_3"
+S3_SECRET_ACCESS_KEY="somethingsomething_4"
 ```
 
 Run locally:

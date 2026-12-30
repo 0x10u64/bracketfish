@@ -33,11 +33,11 @@ export const render = async (page: Child, status = 200, head?: Child) => {
 
 export const makeS3 = () =>
   new S3Client({
-    region: "eu-central-003",
-    endpoint: "https://s3.eu-central-003.backblazeb2.com",
+    region: env.S3_REGION,
+    endpoint: env.S3_ENDPOINT,
     credentials: {
-      accessKeyId: env.B2_KEY_ID,
-      secretAccessKey: env.B2_APPLICATION_KEY,
+      accessKeyId: env.S3_ACCESS_KEY_ID,
+      secretAccessKey: env.S3_SECRET_ACCESS_KEY,
     },
   });
 
