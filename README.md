@@ -1,19 +1,17 @@
 # bracketfish
 
+![GitHub Last Commit](https://img.shields.io/github/last-commit/0x10u64/bracketfish)
+![GitHub License](https://img.shields.io/github/license/0x10u64/bracketfish)
+![GitHub Repo Stars](https://img.shields.io/github/stars/0x10u64/bracketfish)
+
+![Homepage](assets/readme/index.png)
+
 Fish imageboard
 
 ## About
 
-bracketfish is a custom imageboard(-ish) engine written in JS
-
-## Stack
-
-- Cloudflare Workers (via Cloudflare CLI)
-- JavaScript with some type validation
-- SQLite database (D1)
-- S3 storage (via Backblaze B2)
-- Plain HTML/CSS on frontend
-- Custom server-side rendering (frameworks are bloat)
+bracketfish is a custom imageboard(-ish) engine written in Typescript.\
+Unlike a traditional imageboard, it has only one global board (feed)
 
 See dependencies in [package.json](package.json)
 

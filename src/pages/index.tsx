@@ -59,7 +59,7 @@ const ThreadNotice = () => (
 const AutoReload = () => (
   <>
     <span>
-      <input id="autoReloadInput" type="checkbox" checked readOnly />
+      <input id="autoReloadInput" type="checkbox" checked readOnly />{" "}
       <label htmlFor="autoReloadInput">Auto</label>
     </span>
     <br />
