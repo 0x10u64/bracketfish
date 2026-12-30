@@ -77,10 +77,38 @@ document.addEventListener("DOMContentLoaded", () => {
     const imageButton = event.target.closest(".post-image-button");
     if (imageButton && imageButton.tagName === "BUTTON") {
       const image = imageButton.querySelector("img");
+
       if (image && image.tagName === "IMG") {
         const pressed = imageButton.getAttribute("data-pressed") !== "true";
-        imageButton.setAttribute("data-pressed", String(pressed));
-        image.classList.toggle("expanded", pressed);
+        const source = pressed
+          ? image.dataset.sourceSrc
+          : image.dataset.thumbnailSrc;
+
+        if (source) {
+          image.onload = null;
+          image.onerror = null;
+
+          if (pressed) {
+            image.classList.add("loading");
+
+            image.onload = () => {
+              image.classList.remove("loading");
+              image.onload = null;
+              image.onerror = null;
+            };
+
+            image.onerror = () => {
+              image.classList.remove("loading");
+              image.onload = null;
+              image.onerror = null;
+            };
+          } else {
+            image.classList.remove("loading");
+          }
+
+          image.src = source;
+          imageButton.setAttribute("data-pressed", String(pressed));
+        }
       }
     }
 

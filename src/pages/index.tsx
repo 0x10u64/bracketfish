@@ -98,13 +98,18 @@ const PostCard = ({
           </a>
         )}
       </div>
-      {post.fileUrl && (
+      {post.fileThumbnailUrl && (
         <button
           type="button"
           className="post-image-button"
           data-pressed="false"
         >
-          <img src={post.fileUrl} alt="" />
+          <img
+            src={post.fileThumbnailUrl}
+            data-thumbnail-src={post.fileThumbnailUrl}
+            data-source-src={post.fileUrl ?? ""}
+            alt=""
+          />
         </button>
       )}
       <div

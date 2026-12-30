@@ -10,6 +10,7 @@
   },
   "devDependencies": {
     "@aws-sdk/client-s3": "^3.1138.0",
+    "@cf-wasm/photon": "^0.4.2",
     "@cloudflare/oxlint-config": "^0.4.0",
     "@cloudflare/vite-plugin": "^2.2.3",
     "cf": "^1.4.0",

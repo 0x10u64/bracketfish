@@ -125,8 +125,8 @@ div#posts > br {
   cursor: pointer;
 }
 
-.post img.expanded {
-  width: 48rem;
+.post img.loading {
+  filter: brightness(75%);
 }
 
 .post img.emoji {

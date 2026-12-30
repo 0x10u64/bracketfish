@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 
 import { PutObjectCommand } from "@aws-sdk/client-s3";
+import { PhotonImage, resize, SamplingFilter } from "@cf-wasm/photon/workerd";
 
 import { makeS3 } from "../utils";
 import { env } from "cloudflare:workers";
@@ -20,6 +21,7 @@ export type PostRow = {
 
 export type Post = PostRow & {
   fileUrl: string | null;
+  fileThumbnailUrl: string | null;
 };
 
 export default async (request: Request) => {
@@ -99,6 +101,9 @@ export default async (request: Request) => {
             ...post,
             fileUrl: post.fileName
               ? `/user_image/${encodeURIComponent(post.fileName)}`
+              : null,
+            fileThumbnailUrl: post.fileName
+              ? `/user_image/${encodeURIComponent(post.fileName.replace(/\.[^.]+$/, ".thumb.webp"))}`
               : null,
           };
         }),
@@ -255,16 +260,59 @@ export default async (request: Request) => {
           );
         }
 
-        fileName = `${randomUUID()}.${ALLOWED_TYPES[detectedType]}`;
+        const id = randomUUID();
+        const ext = ALLOWED_TYPES[detectedType];
+        fileName = `${id}.${ext}`;
 
-        await s3.send(
-          new PutObjectCommand({
-            Bucket: "bracketfish",
-            Key: fileName,
-            Body: buffer,
-            ContentType: detectedType,
-          }),
-        );
+        const thumbName = `${id}.thumb.webp`;
+        const inputImage = PhotonImage.new_from_byteslice(buffer);
+        let thumbnailImage: PhotonImage | undefined;
+
+        let thumbBuffer: Uint8Array;
+        try {
+          const width = inputImage.get_width();
+          const height = inputImage.get_height();
+          const scale = Math.min(1, 240 / Math.max(width, height));
+          const thumbnailWidth = Math.max(1, Math.round(width * scale));
+          const thumbnailHeight = Math.max(1, Math.round(height * scale));
+
+          thumbnailImage =
+            scale < 1
+              ? resize(
+                  inputImage,
+                  thumbnailWidth,
+                  thumbnailHeight,
+                  SamplingFilter.Lanczos3,
+                )
+              : inputImage;
+
+          thumbBuffer = thumbnailImage.get_bytes_webp();
+        } finally {
+          if (thumbnailImage && thumbnailImage !== inputImage) {
+            thumbnailImage.free();
+          }
+
+          inputImage.free();
+        }
+
+        await Promise.all([
+          s3.send(
+            new PutObjectCommand({
+              Bucket: "bracketfish",
+              Key: fileName,
+              Body: buffer,
+              ContentType: detectedType,
+            }),
+          ),
+          s3.send(
+            new PutObjectCommand({
+              Bucket: "bracketfish",
+              Key: thumbName,
+              Body: thumbBuffer,
+              ContentType: "image/webp",
+            }),
+          ),
+        ]);
       }
 
       const now = new Date().toISOString();
