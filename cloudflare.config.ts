@@ -29,5 +29,14 @@ export default defineConfig({
       S3_ACCESS_KEY_ID: bindings.secret(),
       S3_SECRET_ACCESS_KEY: bindings.secret(),
     },
+    observability: {
+      enabled: false,
+      logs: {
+        enabled: false,
+      },
+      traces: {
+        enabled: false,
+      },
+    },
   },
 });
