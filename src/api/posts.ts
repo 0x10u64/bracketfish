@@ -86,7 +86,6 @@ export default async (request: Request) => {
             SELECT ${columns} FROM posts
             WHERE thread_id IS NULL
             ORDER BY updated_at DESC
-            LIMIT 16
           `,
             bindings: [],
           };
@@ -355,6 +354,31 @@ export default async (request: Request) => {
           .bind(now, threadId)
           .run();
       }
+
+      await env.DB.prepare(
+        `
+        DELETE FROM posts
+        WHERE thread_id IN (
+          SELECT id FROM posts
+          WHERE thread_id IS NULL
+          ORDER BY updated_at DESC
+          LIMIT -1 OFFSET 16
+        )
+      `,
+      ).run();
+
+      await env.DB.prepare(
+        `
+        DELETE FROM posts
+        WHERE thread_id IS NULL
+        AND id NOT IN (
+          SELECT id FROM posts
+          WHERE thread_id IS NULL
+          ORDER BY updated_at DESC
+          LIMIT 16
+        )
+      `,
+      ).run();
 
       return Response.json(
         {
